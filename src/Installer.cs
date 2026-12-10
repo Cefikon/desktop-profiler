@@ -76,7 +76,7 @@ public static class Installer
 
     public static int Uninstall()
     {
-        if (MessageBox.Show(L.T("Afinstaller Desktop Profiler?\n\nAlle skjulte skrivebordselementer vises igen, og din oprindelige baggrund gendannes.", "Uninstall Desktop Profiler?\n\nAll hidden desktop items will be shown again and your original wallpaper restored."),
+        if (MessageBox.Show(L.T("Afinstaller Desktop Profiler?\n\nAlle skjulte skrivebordselementer vises igen, og din oprindelige baggrund gendannes, hvis programmet har ændret den.", "Uninstall Desktop Profiler?\n\nAll hidden desktop items will be shown again and your original wallpaper restored if the program changed it."),
                 "Desktop Profiler", MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes) return 1;
 
         // altid afinstallér den installerede kopi (dens data), aldrig en vilkårlig mappe
@@ -92,8 +92,8 @@ public static class Installer
         {
             var cfg = ConfigStore.Load();
             Switcher.ShowAll(cfg);                 // først: alle elementer synlige (bruger hjælperen til fælles skrivebord)
-            var restored = Wallpaper.RestoreOriginal(cfg);
-            report.Add(L.T("Alle skrivebordselementer vist. ", "All desktop items shown. ") + (restored ? L.T("Baggrund gendannet.", "Wallpaper restored.") : L.T("Original baggrund var ikke gemt: Windows-standard sat. Vælg din egen under Indstillinger → Tilpasning.", "The original wallpaper was not saved: Windows default set. Choose your own under Settings → Personalization.")));
+            var restored = Wallpaper.RestoreOriginal(cfg, windowsFallback: false);
+            report.Add(L.T("Alle skrivebordselementer vist. ", "All desktop items shown. ") + (restored ? L.T("Baggrund gendannet.", "Wallpaper restored.") : L.T("Baggrunden er ikke ændret af programmet og blev ikke rørt.", "The wallpaper was never changed by the program and was left untouched.")));
         }
         catch (Exception ex) { ConfigStore.Log("FEJL ved afinstallation: " + ex); report.Add("ADVARSEL: kunne ikke vise alle elementer (" + ex.Message + "). Kør «Vis alt» manuelt."); }
 

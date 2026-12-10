@@ -215,13 +215,15 @@ public static class Wallpaper
 
     // ---------- original baggrund ----------
 
-    public static bool RestoreOriginal(Config cfg)
+    /// <summary>windowsFallback=false: rør intet, hvis den oprindelige baggrund ikke er gemt (bruges ved afinstallation).</summary>
+    public static bool RestoreOriginal(Config cfg, bool windowsFallback = true)
     {
         if (!string.IsNullOrEmpty(cfg.OriginalWallpaper) && File.Exists(cfg.OriginalWallpaper) && !IsOurs(cfg.OriginalWallpaper))
         {
             SystemParametersInfo(0x14, 0, cfg.OriginalWallpaper, 0x01 | 0x02);
             return true;
         }
+        if (!windowsFallback) return false;
         var win = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Windows), @"Web\Wallpaper\Windows\img0.jpg");
         if (File.Exists(win)) SystemParametersInfo(0x14, 0, win, 0x01 | 0x02);
         return false;
