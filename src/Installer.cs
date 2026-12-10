@@ -59,7 +59,11 @@ public static class Installer
         var lnk = sh.CreateShortcut(ShortcutPath);
         lnk.TargetPath = exe; lnk.WorkingDirectory = InstallDir; lnk.Description = "Desktop Profiler"; lnk.Save();
 
-        if (TrayApp_AutostartWasOn()) { using var rk = Registry.CurrentUser.OpenSubKey(@"Software\Microsoft\Windows\CurrentVersion\Run", true)!; rk.SetValue("DesktopProfiler", $"\"{exe}\""); }
+        // opstart ved login: behold, hvis den var slået til; ellers spørg (forslag: Ja, ellers forsvinder programmet ved genstart)
+        bool autostart = TrayApp_AutostartWasOn() ||
+            MessageBox.Show(L.T("Skal Desktop Profiler starte automatisk, når du logger på Windows?\n\nEllers skal du selv starte programmet efter en genstart. Du kan ændre det senere i menuen ved det gyldne C.", "Should Desktop Profiler start automatically when you sign in to Windows?\n\nOtherwise you have to start the program yourself after a restart. You can change this later in the menu at the golden C."),
+                "Desktop Profiler", MessageBoxButtons.YesNo, MessageBoxIcon.Question, MessageBoxDefaultButton.Button1) == DialogResult.Yes;
+        if (autostart) { using var rk = Registry.CurrentUser.OpenSubKey(@"Software\Microsoft\Windows\CurrentVersion\Run", true)!; rk.SetValue("DesktopProfiler", $"\"{exe}\""); }
 
         Process.Start(new ProcessStartInfo(exe) { UseShellExecute = true });
         // fælles skrivebord kræver en administrator-hjælper; tilbyd den, hvis den mangler

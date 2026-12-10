@@ -22,8 +22,8 @@ Release files are built by GitHub Actions from the tagged source. Each release l
 checksum and a build provenance attestation:
 
 ```powershell
-Get-FileHash .\DesktopProfiler-1.4.1.zip -Algorithm SHA256   # the attestation covers the zip file
-gh attestation verify .\DesktopProfiler-1.4.1.zip --repo Cefikon/desktop-profiler
+Get-FileHash .\DesktopProfiler-1.4.2.zip -Algorithm SHA256   # the attestation covers the zip file
+gh attestation verify .\DesktopProfiler-1.4.2.zip --repo Cefikon/desktop-profiler
 ```
 
 ## Report a vulnerability
