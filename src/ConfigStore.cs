@@ -12,7 +12,23 @@ public static class ConfigStore
     {
         Directory.CreateDirectory(DataDir);
         if (!File.Exists(FilePath)) { var c = Config.CreateDefault(); Save(c); return c; }
-        return JsonSerializer.Deserialize<Config>(File.ReadAllText(FilePath), Opt) ?? Config.CreateDefault();
+        var cfg = JsonSerializer.Deserialize<Config>(File.ReadAllText(FilePath), Opt) ?? Config.CreateDefault();
+        if (MigrateAltGrHotkeys(cfg)) Save(cfg);
+        return cfg;
+    }
+
+    /// <summary>Ctrl+Alt+cifferN er det samme som AltGr+cifferN og blokerer fx @ og € på mange tastaturer. Flyttes til Ctrl+Alt+F-tast.</summary>
+    public static bool MigrateAltGrHotkeys(Config cfg)
+    {
+        bool changed = false;
+        foreach (var p in cfg.Profiles)
+        {
+            var m = System.Text.RegularExpressions.Regex.Match(p.Hotkey ?? "", @"^Ctrl\+Alt\+([0-9])$", System.Text.RegularExpressions.RegexOptions.IgnoreCase);
+            if (!m.Success) continue;
+            int n = m.Groups[1].Value == "0" ? 10 : int.Parse(m.Groups[1].Value);
+            p.Hotkey = "Ctrl+Alt+F" + n; changed = true;
+        }
+        return changed;
     }
 
     public static void Save(Config cfg)

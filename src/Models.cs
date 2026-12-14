@@ -28,7 +28,7 @@ public class Profile
     /// <summary>Stabil nøgle (omdøbning ændrer den ikke). Ældre profiler får et id ved første indlæsning.</summary>
     public string Id { get; set; } = Guid.NewGuid().ToString("N");
     public string Name { get; set; } = "";
-    public string Hotkey { get; set; } = "Ctrl+Alt+1";
+    public string Hotkey { get; set; } = "Ctrl+Alt+F1";
     /// <summary>true = alle elementer synlige (også nye). false = kun dem i Visible.</summary>
     public bool ShowAll { get; set; }
     /// <summary>Nøgler til elementer ("filnavn" eller "public:filnavn").</summary>
@@ -58,8 +58,8 @@ public class Config
     {
         Profiles =
         {
-            new Profile { Name = L.T("Arbejde", "Work"), Hotkey = "Ctrl+Alt+1", ShowAll = true, Wallpaper = { Mode = WallMode.Keep } },
-            new Profile { Name = L.T("Møde", "Meeting"), Hotkey = "Ctrl+Alt+2", Wallpaper = { Mode = WallMode.Keep } },
+            new Profile { Name = L.T("Arbejde", "Work"), Hotkey = "Ctrl+Alt+F1", ShowAll = true, Wallpaper = { Mode = WallMode.Keep } },
+            new Profile { Name = L.T("Møde", "Meeting"), Hotkey = "Ctrl+Alt+F2", Wallpaper = { Mode = WallMode.Keep } },
         }
     };
 }

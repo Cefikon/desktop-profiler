@@ -62,7 +62,7 @@ public class EditorForm : Form
 
         var top = new FlowLayoutPanel { Dock = DockStyle.Top, Height = 124, FlowDirection = FlowDirection.TopDown, WrapContents = false, Padding = new Padding(6) };
         top.Controls.Add(new Label { Text = L.T("Navn", "Name"), AutoSize = true }); top.Controls.Add(_name);
-        top.Controls.Add(new Label { Text = L.T("Genvejstast (fx Ctrl+Alt+1)", "Hotkey (e.g. Ctrl+Alt+1)"), AutoSize = true }); top.Controls.Add(_hotkey);
+        top.Controls.Add(new Label { Text = L.T("Genvejstast (fx Ctrl+Alt+F1)", "Hotkey (e.g. Ctrl+Alt+F1)"), AutoSize = true }); top.Controls.Add(_hotkey);
         top.Controls.Add(_showAll);
         _showAll.CheckedChanged += (_, _) => _items.Enabled = !_showAll.Checked;
 
@@ -303,7 +303,7 @@ public class EditorForm : Form
     void AddProfile()
     {
         Commit();
-        _cfg.Profiles.Add(new Profile { Name = L.T("Ny profil", "New profile"), Wallpaper = { Mode = WallMode.Keep }, Hotkey = $"Ctrl+Alt+{Math.Min(9, _cfg.Profiles.Count + 1)}" });
+        _cfg.Profiles.Add(new Profile { Name = L.T("Ny profil", "New profile"), Wallpaper = { Mode = WallMode.Keep }, Hotkey = $"Ctrl+Alt+F{Math.Min(12, _cfg.Profiles.Count + 1)}" });
         _profiles.Items.Add(L.T("Ny profil", "New profile"));
         _profiles.SelectedIndex = _profiles.Items.Count - 1;
     }
