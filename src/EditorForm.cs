@@ -141,7 +141,7 @@ public class EditorForm : Form
         monRow.Controls.Add(_monitor);
         _monitor.Margin = new Padding(10, 0, 0, 0);
         f.Controls.Add(monRow);
-        if (_monitors.Count < 2) { _sameAll.Enabled = false; _monitor.Visible = false; }
+        if (_monitors.Count < 2) { _sameAll.Enabled = false; _sameAll.Visible = false; _monitor.Visible = false; } // ét skærmvalg: intet at vælge, så skjules både afkrydsning og skærmliste
 
         _label.Checked = _cfg.ShowProfileLabel; _label.Margin = new Padding(0, 14, 0, 0);
         _label.CheckedChanged += (_, _) => _cfg.ShowProfileLabel = _label.Checked;

@@ -8,7 +8,7 @@ namespace DesktopProfiler;
 public static class Installer
 {
     const string UninstKey = @"Software\Microsoft\Windows\CurrentVersion\Uninstall\CefikonDesktopProfiler";
-    const string Version = "1.6.0";
+    const string Version = "1.6.1";
 
     public static string InstallDir => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Programs", "Desktop Profiler");
     static string ShortcutPath => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Programs), "Desktop Profiler.lnk");
