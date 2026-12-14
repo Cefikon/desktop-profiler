@@ -66,6 +66,8 @@ public sealed class FlyoutForm : Form
         Add(new Row(L.T("Gem ikonplacering", "Save icon positions"), "", 34, false, false, () => { HideFlyout(); _app.SavePositions(); }), ref y);
         if (!PublicHelper.IsInstalled())
             Add(new Row(L.T("Installér fælles-hjælper…", "Install shared-desktop helper…"), "admin", 34, false, false, () => { HideFlyout(); _app.InstallHelper(); }), ref y);
+        else if (PublicHelper.LastRunFailed)
+            Add(new Row(L.T("Reparér fælles-hjælper…", "Repair shared-desktop helper…"), "admin", 34, false, false, () => { HideFlyout(); _app.InstallHelper(); }), ref y);
         var auto = TrayApp.AutostartOn();
         Add(new Row(L.T("Start ved login", "Start at login"), auto ? L.T("✓ til", "✓ on") : L.T("fra", "off"), 34, false, false, () => { TrayApp.SetAutostart(!TrayApp.AutostartOn()); Rebuild(); }), ref y);
         Add(new Row(L.T("Afslut", "Quit"), "", 34, false, false, () => { HideFlyout(); _app.Quit(); }), ref y);

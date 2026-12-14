@@ -43,7 +43,9 @@ public static class WallApi
             {
                 var path = dw.GetMonitorDevicePathAt(i);
                 if (string.IsNullOrEmpty(path)) continue; // frakoblet skærm
-                var r = dw.GetMonitorRECT(path);
+                NativeRect r;
+                try { r = dw.GetMonitorRECT(path); }
+                catch (Exception) { continue; } // skærm uden aktuel placering (fx bærbar uden ekstra skærme): spring over
                 res.Add(new MonitorInfo(path, $"{L.T("Skærm", "Display")} {res.Count + 1} ({r.Right - r.Left}×{r.Bottom - r.Top})", new Rectangle(r.Left, r.Top, r.Right - r.Left, r.Bottom - r.Top)));
             }
         }

@@ -22,6 +22,9 @@ public static class PublicHelper
     static string HelperDir => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles), "DesktopProfiler");
     static string HelperExe => Path.Combine(HelperDir, "DesktopProfilerHelper.exe");
 
+    /// <summary>Sidste kald til hjælperen fik intet svar (fx fordi en ældre opgave nægter at starte på batteri): menuen tilbyder reparation.</summary>
+    public static bool LastRunFailed { get; private set; }
+
     public static bool IsInstalled() => File.Exists(HelperExe) && Directory.Exists(ReqDir);
 
     public static bool IsSafeName(string name) =>
@@ -37,9 +40,10 @@ public static class PublicHelper
         for (int i = 0; i < 60; i++) // højst 12 s
         {
             Thread.Sleep(200);
-            if (!File.Exists(ReqFile)) return true;
+            if (!File.Exists(ReqFile)) { LastRunFailed = false; return true; }
         }
-        ConfigStore.Log("ADVARSEL: hjælperen behandlede ikke anmodningen i tide.");
+        LastRunFailed = true;
+        ConfigStore.Log("ADVARSEL: hjælperen behandlede ikke anmodningen i tide. Kører du på batteri, så vælg 'Reparér fælles-hjælper' i menuen (ældre installationer nægter at starte på batteri).");
         return false;
     }
 
@@ -86,6 +90,13 @@ public static class PublicHelper
         Sh("icacls.exe", $"\"{ReqDir}\" /grant *S-1-5-32-545:(OI)(CI)M"); // Users: modify (kun anmodningsfilen)
         var tr = $"\\\"{HelperExe}\\\" --helper";
         var rc = Sh("schtasks.exe", $"/create /tn {TaskName} /tr \"{tr}\" /sc once /st 00:00 /rl HIGHEST /f");
+        // schtasks' standard er "start ikke på batteri": på en bærbar uden strøm kørte hjælperen derfor aldrig
+        if (rc == 0)
+        {
+            var rs = Sh("powershell.exe", $"-NoProfile -NonInteractive -Command \"Set-ScheduledTask -TaskName {TaskName} -Settings (New-ScheduledTaskSettingsSet -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries -StartWhenAvailable -ExecutionTimeLimit (New-TimeSpan -Minutes 2))\"");
+            ConfigStore.Log($"Hjælper: tilladt på batteri (exit {rs}).");
+            if (rs != 0) rc = rs;
+        }
         ConfigStore.Log($"Hjælper installeret (schtasks exit {rc}).");
         return rc;
     }
