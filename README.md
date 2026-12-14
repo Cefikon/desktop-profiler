@@ -18,7 +18,7 @@ name small in the bottom-right corner (above the clock).
 4. Right-click the tray icon → *Edit profiles…* to choose icons, wallpaper and hotkeys.
 
 Requires Windows 10/11 x64 and the [.NET 10 Desktop Runtime](https://dotnet.microsoft.com/download/dotnet/10.0).
-Uninstall: Settings → Apps → Installed apps → Desktop Profiler (hidden items are shown again, your wallpaper is restored).
+Uninstall: Settings → Apps → Installed apps → Desktop Profiler (hidden items are shown again; if a profile changed your wallpaper, your original wallpaper image is restored, otherwise it is left alone).
 
 ### Is it safe?
 Read [SECURITY.md](SECURITY.md): exactly what the program touches and where in the code. Verify the download
