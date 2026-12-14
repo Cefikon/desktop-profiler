@@ -6,6 +6,7 @@ public class EditorForm : Form
     readonly ListBox _profiles = new() { Dock = DockStyle.Fill, IntegralHeight = false };
     readonly TextBox _name = new() { Width = 220 };
     readonly TextBox _hotkey = new() { Width = 220 };
+    readonly TextBox _cycle = new() { Width = 220 };
     readonly CheckBox _showAll = new() { Text = L.T("Vis alt (også nye elementer)", "Show all (including new items)"), AutoSize = true };
     readonly CheckedListBox _items = new() { Dock = DockStyle.Fill, CheckOnClick = true, IntegralHeight = false };
     readonly List<DeskItem> _desk;
@@ -60,9 +61,11 @@ public class EditorForm : Form
         btns.Controls.AddRange(new Control[] { add, del });
         left.Controls.Add(btns, 0, 1);
 
-        var top = new FlowLayoutPanel { Dock = DockStyle.Top, Height = 124, FlowDirection = FlowDirection.TopDown, WrapContents = false, Padding = new Padding(6) };
+        var top = new FlowLayoutPanel { Dock = DockStyle.Top, Height = 190, FlowDirection = FlowDirection.TopDown, WrapContents = false, Padding = new Padding(6) };
         top.Controls.Add(new Label { Text = L.T("Navn", "Name"), AutoSize = true }); top.Controls.Add(_name);
-        top.Controls.Add(new Label { Text = L.T("Genvejstast (fx Ctrl+Alt+F1)", "Hotkey (e.g. Ctrl+Alt+F1)"), AutoSize = true }); top.Controls.Add(_hotkey);
+        top.Controls.Add(new Label { Text = L.T("Genvejstast til denne profil (valgfri, fx Ctrl+Alt+F1)", "Hotkey for this profile (optional, e.g. Ctrl+Alt+F1)"), AutoSize = true }); top.Controls.Add(_hotkey);
+        top.Controls.Add(new Label { Text = L.T("Skift-genvej: skifter til næste profil (fælles for alle)", "Switch hotkey: goes to the next profile (shared)"), AutoSize = true }); top.Controls.Add(_cycle);
+        _cycle.Text = cfg.CycleHotkey;
         top.Controls.Add(_showAll);
         _showAll.CheckedChanged += (_, _) => _items.Enabled = !_showAll.Checked;
 
@@ -286,6 +289,7 @@ public class EditorForm : Form
         if (!string.IsNullOrWhiteSpace(_name.Text)) p.Name = _name.Text.Trim();
         if (_cfg.ActiveProfile == oldName) _cfg.ActiveProfile = p.Name;
         p.Hotkey = _hotkey.Text.Trim();
+        _cfg.CycleHotkey = _cycle.Text.Trim();
         p.ShowAll = _showAll.Checked;
         // behold markeringer for elementer, der ikke ligger på skrivebordet lige nu
         var onDesk = _desk.Select(d => d.Key).ToHashSet(StringComparer.OrdinalIgnoreCase);

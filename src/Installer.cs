@@ -8,7 +8,7 @@ namespace DesktopProfiler;
 public static class Installer
 {
     const string UninstKey = @"Software\Microsoft\Windows\CurrentVersion\Uninstall\CefikonDesktopProfiler";
-    const string Version = "1.4.0";
+    const string Version = "1.5.0";
 
     public static string InstallDir => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Programs", "Desktop Profiler");
     static string ShortcutPath => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Programs), "Desktop Profiler.lnk");
@@ -28,6 +28,18 @@ public static class Installer
         Directory.CreateDirectory(to);
         foreach (var f in Directory.GetFiles(from)) File.Copy(f, Path.Combine(to, Path.GetFileName(f)), true);
         foreach (var d in Directory.GetDirectories(from)) CopyDir(d, Path.Combine(to, Path.GetFileName(d)));
+    }
+
+    /// <summary>True, hvis den kørende exe har højere version end den installerede.</summary>
+    public static bool IsNewerThanInstalled()
+    {
+        try
+        {
+            var cur = System.Version.Parse(System.Diagnostics.FileVersionInfo.GetVersionInfo(Environment.ProcessPath!).FileVersion ?? "0.0");
+            var ins = System.Version.Parse(System.Diagnostics.FileVersionInfo.GetVersionInfo(InstalledExe).FileVersion ?? "0.0");
+            return cur > ins;
+        }
+        catch { return false; }
     }
 
     public static int Install(string? dataFrom)

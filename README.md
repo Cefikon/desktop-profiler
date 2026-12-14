@@ -14,7 +14,7 @@ name small in the bottom-right corner (above the clock).
 ## Install
 1. Download `DesktopProfiler-x.y.z.zip` from [Releases](../../releases) and unzip it.
 2. Double-click `DesktopProfiler.exe` and answer **Yes** to "Install now?" (no administrator needed).
-3. Click the gold **C** in the system tray. Default profiles: *Work* (Ctrl+Alt+F1) and *Meeting* (Ctrl+Alt+F2).
+3. Click the gold **C** in the system tray. Default profiles: *Work* and *Meeting*. One hotkey (default Ctrl+Alt+Shift+P) switches to the next profile.
 4. Right-click the tray icon → *Edit profiles…* to choose icons, wallpaper and hotkeys.
 
 Requires Windows 10/11 x64 and the [.NET 10 Desktop Runtime](https://dotnet.microsoft.com/download/dotnet/10.0).

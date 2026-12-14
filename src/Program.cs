@@ -23,6 +23,14 @@ static class Program
             // aldrig opret data ved en exe i en synkroniseret mappe: start den installerede kopi, eller tilbyd installation
             if (File.Exists(Installer.InstalledExe))
             {
+                // nyere version end den installerede: tilbyd opdatering (profiler og indstillinger bevares)
+                if (Installer.IsNewerThanInstalled())
+                {
+                    var upd = MessageBox.Show(
+                        L.T("Der er allerede installeret en ældre version af Desktop Profiler.\n\nOpdatér nu? Dine profiler og indstillinger bevares.", "An older version of Desktop Profiler is already installed.\n\nUpdate now? Your profiles and settings are kept."),
+                        "Desktop Profiler", MessageBoxButtons.YesNo, MessageBoxIcon.Question);
+                    if (upd == DialogResult.Yes) return Installer.Install(null);
+                }
                 Process.Start(new ProcessStartInfo(Installer.InstalledExe) { UseShellExecute = true });
                 return 0;
             }
@@ -75,6 +83,17 @@ static class Program
                 {
                     var c = ConfigStore.Load(); var sc = Screen.PrimaryScreen!;
                     Console.WriteLine(Wallpaper.RenderBranded(c, args[1], sc.Bounds.Width, sc.Bounds.Height)); return 0;
+                }
+                case "--hotkey-test":   // test: kan genvejen registreres på denne computer?
+                {
+                    foreach (var combo in args.Skip(1))
+                    {
+                        bool ok = Rules.TryParseHotkey(combo, out var hm, out var hv);
+                        using var hw = new HotkeyWindow();
+                        Console.WriteLine($"{combo}: " + (ok && hw.Register(1, hm, hv) ? "OK" : "IKKE registreret"));
+                        hw.UnregisterAll();
+                    }
+                    return 0;
                 }
                 case "--label-test":   // test: viser profilnavnet i 6 sek.
                 {

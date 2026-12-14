@@ -42,6 +42,8 @@ public class Config
     public string LogoPath { get; set; } = "";
     public List<Profile> Profiles { get; set; } = new();
     public string? ActiveProfile { get; set; }
+    /// <summary>Én genvej, der skifter til næste profil (rundt). Tom = ingen.</summary>
+    public string CycleHotkey { get; set; } = "Ctrl+Alt+Shift+P";
     /// <summary>Profilnavnet lægges ind nederst til højre i baggrunden (over uret), uanset baggrundstype.</summary>
     public bool ShowProfileLabel { get; set; } = true;
     /// <summary>Gem en baggrund, jeg selv har skiftet i Windows, på den aktive profil, før næste profilskift.</summary>

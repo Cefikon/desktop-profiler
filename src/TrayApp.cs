@@ -20,7 +20,7 @@ public class TrayApp : ApplicationContext
         _tray.ContextMenuStrip = new ContextMenuStrip();
         _tray.ContextMenuStrip.Opening += (_, _) => BuildMenu();
         _tray.MouseClick += (_, e) => { if (e.Button == MouseButtons.Left) _flyout.Toggle(); };
-        _hk.Pressed += id => { if (id >= 0 && id < Cfg.Profiles.Count) Switch(Cfg.Profiles[id]); };
+        _hk.Pressed += id => { if (id == CycleId) SwitchNext(); else if (id >= 0 && id < Cfg.Profiles.Count) Switch(Cfg.Profiles[id]); };
         if (!preview) RegisterHotkeys();
         UpdateTooltip();
         _ = _ui.Handle;
@@ -36,13 +36,26 @@ public class TrayApp : ApplicationContext
 
     public void SnapFlyout(string path) => _flyout.Snap(path);
 
+    const int CycleId = 1000;
+
+    /// <summary>Skifter til næste profil (rundt). Ingen aktiv profil → første.</summary>
+    public void SwitchNext()
+    {
+        if (Cfg.Profiles.Count == 0) return;
+        int cur = Cfg.Profiles.FindIndex(x => x.Name == Cfg.ActiveProfile);
+        Switch(Cfg.Profiles[(cur + 1) % Cfg.Profiles.Count]);
+    }
+
     void RegisterHotkeys()
     {
         _hk.UnregisterAll();
         var failed = new List<string>();
+        if (!string.IsNullOrWhiteSpace(Cfg.CycleHotkey) && (!Rules.TryParseHotkey(Cfg.CycleHotkey, out var cm, out var cv) || !_hk.Register(CycleId, cm, cv)))
+            failed.Add(L.T("Skift-genvej", "Switch hotkey") + $" ({Cfg.CycleHotkey})");
         for (int i = 0; i < Cfg.Profiles.Count; i++)
         {
             var p = Cfg.Profiles[i];
+            if (string.IsNullOrWhiteSpace(p.Hotkey)) continue;
             if (!Rules.TryParseHotkey(p.Hotkey, out var mods, out var vk) || !_hk.Register(i, mods, vk))
                 failed.Add($"{p.Name} ({p.Hotkey})");
         }
