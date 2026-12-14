@@ -13,8 +13,19 @@ public static class ConfigStore
         Directory.CreateDirectory(DataDir);
         if (!File.Exists(FilePath)) { var c = Config.CreateDefault(); Save(c); return c; }
         var cfg = JsonSerializer.Deserialize<Config>(File.ReadAllText(FilePath), Opt) ?? Config.CreateDefault();
-        if (MigrateAltGrHotkeys(cfg)) Save(cfg);
+        var m1 = MigrateAltGrHotkeys(cfg);
+        var m2 = MigrateBrandedWallpaper(cfg);
+        if (m1 || m2) Save(cfg);
         return cfg;
+    }
+
+    /// <summary>Logobaggrunden er fjernet som valg; profiler, der brugte den, beholder i stedet den aktuelle Windows-baggrund.</summary>
+    public static bool MigrateBrandedWallpaper(Config cfg)
+    {
+        bool changed = false;
+        foreach (var p in cfg.Profiles)
+            if (p.Wallpaper.Mode == WallMode.Branded) { p.Wallpaper.Mode = WallMode.Keep; changed = true; }
+        return changed;
     }
 
     /// <summary>Ctrl+Alt+cifferN er det samme som AltGr+cifferN og blokerer fx @ og € på mange tastaturer. Flyttes til Ctrl+Alt+F-tast.</summary>

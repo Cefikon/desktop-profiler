@@ -167,7 +167,9 @@ static class SelfTest
         var mig = Config.CreateDefault(); mig.Profiles[0].Hotkey = "Ctrl+Alt+2"; mig.Profiles[1].Hotkey = "Ctrl+Shift+F5";
         Check("AltGr-genvej Ctrl+Alt+ciffer flyttes til F-tast, andre røres ikke", ConfigStore.MigrateAltGrHotkeys(mig) && mig.Profiles[0].Hotkey == "Ctrl+Alt+F2" && mig.Profiles[1].Hotkey == "Ctrl+Shift+F5" && !ConfigStore.MigrateAltGrHotkeys(mig));
         Check("standardprofiler bruger ikke AltGr-genveje", Config.CreateDefault().Profiles.All(x => !System.Text.RegularExpressions.Regex.IsMatch(x.Hotkey, @"^Ctrl\+Alt\+[0-9]$")));
-        Check("ældre profil uden baggrundsfelter → Cefikon-baggrund", old.Profiles[0].Wallpaper.Mode == WallMode.Branded && old.Profiles[0].Id.Length == 32);
+        Check("ældre profil uden baggrundsfelter → beholder Windows-baggrund", old.Profiles[0].Wallpaper.Mode == WallMode.Keep && old.Profiles[0].Id.Length == 32);
+        var brd = Config.CreateDefault(); brd.Profiles[0].Wallpaper.Mode = WallMode.Branded;
+        Check("logobaggrund (fjernet) flyttes til «behold Windows-baggrund»", ConfigStore.MigrateBrandedWallpaper(brd) && brd.Profiles[0].Wallpaper.Mode == WallMode.Keep && !ConfigStore.MigrateBrandedWallpaper(brd));
         var wp = new Profile { Name = "X" }; wp.Wallpaper.Mode = WallMode.Image; wp.Wallpaper.Fit = FitMode.Span; wp.Wallpaper.Image = "bg_1.png"; wp.Wallpaper.MonitorImages["m1"] = "bg_2.png"; wp.Wallpaper.Color = 0x112233;
         var rt = System.Text.Json.JsonSerializer.Deserialize<Profile>(System.Text.Json.JsonSerializer.Serialize(wp))!;
         Check("baggrundsindstillinger rundtur", rt.Wallpaper.Mode == WallMode.Image && rt.Wallpaper.Fit == FitMode.Span && rt.Wallpaper.Image == "bg_1.png" && rt.Wallpaper.MonitorImages["m1"] == "bg_2.png" && rt.Wallpaper.Color == 0x112233);

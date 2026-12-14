@@ -11,7 +11,7 @@ public enum FitMode { Center = 0, Tile = 1, Stretch = 2, Fit = 3, Fill = 4, Span
 public class WallpaperSettings
 {
     [JsonConverter(typeof(JsonStringEnumConverter))]
-    public WallMode Mode { get; set; } = WallMode.Branded;
+    public WallMode Mode { get; set; } = WallMode.Keep;
     [JsonConverter(typeof(JsonStringEnumConverter))]
     public FitMode Fit { get; set; } = FitMode.Fill;
     /// <summary>Ensfarvet baggrund som 0xRRGGBB.</summary>

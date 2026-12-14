@@ -15,7 +15,6 @@ public class EditorForm : Form
     bool _renaming, _ui;
 
     // ---- fanen Baggrund ----
-    readonly RadioButton _rBranded = new() { Text = L.T("Cefikon-logobaggrund", "Cefikon logo background"), AutoSize = true };
     readonly RadioButton _rImage = new() { Text = L.T("Brug et billede", "Use an image"), AutoSize = true };
     readonly RadioButton _rColor = new() { Text = L.T("Brug en ensfarvet baggrund", "Use a solid colour"), AutoSize = true };
     readonly RadioButton _rKeep = new() { Text = L.T("Behold den aktuelle Windows-baggrund (profilen ændrer den ikke)", "Keep the current Windows wallpaper (this profile does not change it)"), AutoSize = true };
@@ -116,7 +115,7 @@ public class EditorForm : Form
     {
         var f = new FlowLayoutPanel { Dock = DockStyle.Fill, FlowDirection = FlowDirection.TopDown, WrapContents = false, AutoScroll = true, Padding = new Padding(10) };
         f.Controls.Add(new Label { Text = L.T("Skrivebordsbaggrund for denne profil", "Desktop wallpaper for this profile"), AutoSize = true, Font = new Font(Font, FontStyle.Bold), Margin = new Padding(0, 0, 0, 6) });
-        foreach (var r in new[] { _rImage, _rColor, _rBranded, _rKeep }) { r.Margin = new Padding(0, 2, 0, 2); f.Controls.Add(r); r.CheckedChanged += (_, _) => { if (!_ui) { ReadWall(); EnableWall(); } }; }
+        foreach (var r in new[] { _rImage, _rColor, _rKeep }) { r.Margin = new Padding(0, 2, 0, 2); f.Controls.Add(r); r.CheckedChanged += (_, _) => { if (!_ui) { ReadWall(); EnableWall(); } }; }
 
         _thumb.Margin = new Padding(0, 10, 0, 4); f.Controls.Add(_thumb);
         var fileRow = new FlowLayoutPanel { AutoSize = true, FlowDirection = FlowDirection.LeftToRight };
@@ -172,7 +171,7 @@ public class EditorForm : Form
         _ui = true;
         var w = p.Wallpaper;
         _rImage.Checked = w.Mode == WallMode.Image; _rColor.Checked = w.Mode == WallMode.Color;
-        _rBranded.Checked = w.Mode == WallMode.Branded; _rKeep.Checked = w.Mode == WallMode.Keep;
+        _rKeep.Checked = w.Mode == WallMode.Keep;
         _fit.SelectedIndex = Math.Max(0, Array.FindIndex(Fits, x => x.Mode == w.Fit));
         _sameAll.Checked = w.SameOnAll || _monitors.Count < 2;
         _swatch.BackColor = Color.FromArgb(w.Color >> 16 & 0xFF, w.Color >> 8 & 0xFF, w.Color & 0xFF);
@@ -183,7 +182,7 @@ public class EditorForm : Form
     void ReadWall()
     {
         var w = W; if (w == null) return;
-        w.Mode = _rImage.Checked ? WallMode.Image : _rColor.Checked ? WallMode.Color : _rKeep.Checked ? WallMode.Keep : WallMode.Branded;
+        w.Mode = _rImage.Checked ? WallMode.Image : _rColor.Checked ? WallMode.Color : WallMode.Keep;
         if (_fit.SelectedIndex >= 0) w.Fit = Fits[_fit.SelectedIndex].Mode;
         w.SameOnAll = _sameAll.Checked || _monitors.Count < 2;
     }
